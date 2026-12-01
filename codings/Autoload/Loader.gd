@@ -124,6 +124,7 @@ func load_game(filename: String = "Autosave", sound := true, predefined := false
 		Global.bt.free()
 
 	Transition.load_icon()
+	battle_bars(0)
 	await Transition.close_in()
 	if UI.is_open('Initializer'):
 		UI.get_open("Initializer").dismiss_title()

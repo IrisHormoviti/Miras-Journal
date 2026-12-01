@@ -18,6 +18,18 @@ Mira.Neutral: GAAAH! Where did this come from!?
 Daze.Neutral: Calm down Ms. Levenor. 
 => END
 
+~ asteria_boss
+Mira.Smile: Good thinking {{alcine}}!
+[hide]
+$> bt.move_cam(Vector2(-40, 60))
+$>> bt.entrance_anim(Party.Member2)
+Daze.Neutral: Please stand back![br]This has to be a misunderstanding.
+[hide]
+$> bt.focus_cam(bt.Troop[0])
+$> no_nametag()
+Asteria.Angry: I won't let you go that easily!
+=> END
+
 ~ arena_round1
 Welcome to the Arena mode! 
 This is a non cannon thing for testing and getting feedback on the battle system.
@@ -53,3 +65,4 @@ ROUND 5[wait=1] BEGIN![next=auto]
 Battle items can be pretty useful, keep that in mind.
 ROUND 6[wait=1] BEGIN![next=auto]
 => END
+

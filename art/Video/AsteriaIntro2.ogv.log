@@ -1,0 +1,17 @@
+/usr/bin/ffmpeg -hide_banner -y -y -r 2 -start_number 0 -start_number_range 1 -i /home/iris/Projects/Miras-Journal/art/Video/frame%04d.png -b 5000k /home/iris/Projects/Miras-Journal/art/Video/AsteriaIntro2.ogv
+=====================================================
+Input #0, image2, from '/home/iris/Projects/Miras-Journal/art/Video/frame%04d.png':
+  Duration: 00:00:00.36, start: 0.000000, bitrate: N/A
+  Stream #0:0: Video: png, rgba(pc, gbr/unknown/unknown), 1280x800 [SAR 3937:3937 DAR 8:5], 25 fps, 25 tbr, 25 tbn
+Please use -b:a or -b:v, -b is ambiguous
+Stream mapping:
+  Stream #0:0 -> #0:0 (png (native) -> theora (libtheora))
+Press [q] to stop, [?] for help
+Output #0, ogv, to '/home/iris/Projects/Miras-Journal/art/Video/AsteriaIntro2.ogv':
+  Metadata:
+    encoder         : Lavf63.16.100
+  Stream #0:0: Video: theora, yuv444p(tv, progressive), 1280x800 [SAR 1:1 DAR 8:5], q=2-31, 5000 kb/s, 2 fps, 2 tbn
+    Metadata:
+      encoder         : Lavc63.24.100 libtheora
+[out#0/ogv @ 0x55f05f9a57c0] video:668KiB audio:0KiB subtitle:0KiB other streams:0KiB global headers:3KiB muxing overhead: 0.940717%
+frame=    9 fps=0.0 q=-0.0 Lsize=     674KiB time=00:00:04.50 bitrate=1227.7kbits/s speed=12.4x elapsed=0:00:00.36    

@@ -812,6 +812,7 @@ func create_video_player(video_name: String) -> VideoStreamPlayer:
 
 func play_video(video_name: String) -> void:
 	var player := await create_video_player(video_name)
+	Transition.unwipe()
 	await player.finished
 
 
@@ -826,7 +827,11 @@ func stop_video() -> void:
 
 
 func full_screen_picture(picture_name: String) -> void:
-	picture_clear()
+	var old: TextureRect = get_tree().root.get_node_or_null("Picture")
+
+	if old:
+		old.name = "OldPicture"
+
 	var filepath := "res://art/Pictures".path_join(picture_name) + ".png"
 	var pic: Texture = await Loader.load_res(filepath)
 	var rect := TextureRect.new()
@@ -835,3 +840,9 @@ func full_screen_picture(picture_name: String) -> void:
 	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 	rect.texture = pic
 	get_tree().root.add_child(rect)
+
+	(func() -> void:
+		if old:
+			await Event.wait(0.2)
+			old.queue_free()
+	).call_deferred()

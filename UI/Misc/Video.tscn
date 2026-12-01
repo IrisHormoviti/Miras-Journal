@@ -10,3 +10,4 @@ grow_horizontal = 2
 grow_vertical = 2
 stream = ExtResource("1_f2wsc")
 autoplay = true
+expand = true

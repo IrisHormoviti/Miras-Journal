@@ -362,45 +362,77 @@ Daze.Neutral: It must be something in here...
 
 ~ asteria_boss
 $> take_control()
-Placeholder description: They look at some documents on a table.
-Daze: What language is this...?
-Mira: That's Cyrenian! 
-Mira: My family speaks it, so I can somewhat understand. Although I'm not great at speaking or writing...
-Daze: That might prove useful then.
-Daze: What does this say?
-Mira: I think this page is about... some medical stuff, im not sure.
-Mira: This one talks about... some Freeze based magic? Seems to be in a context of some conflict.
-Daze: A weapon perhaps?
-Mira: Maybe.
+$> player.collision(false)
+$> F2.speed = 80
+$> F2.go_to("AsteriaPosition+(-80, -30)")
+$> F2.look_to(Direction.UP)
+$> wait(1)
+$>> F2.bubble("Question")
+$> player.look_to(Direction.UP)
+Daze.Neutral: What language is this...?
 [hide]
-Daze: What about this one?
+$> player.bubble("Excited")
+Mira.Smile: That's Cyrenian!
+[hide]
+$> player.go_to("AsteriaPosition+(-92, -24)")
+$> player.look_to(Direction.UP)
+Mira.Smile: My family speaks it, so...[br]I can somewhat understand. 
+Mira.Curious: Although, I'm not great at speaking or writing it.
+Daze.Neutral: That might prove useful then.
+Daze.Neutral: What does this say?
+[hide]
+$> player.go_to("AsteriaPosition+(-92, -32)")
+$> player.bubble("Ellipsis")
+Mira.Neutral: I think this page is about... some medical stuff, im not sure.
+Mira.Curious: This one talks about...[br][wait=0.5]some Freeze based magic?
+Mira.Neutral: Seems to be in a context of some conflict.
+Daze.Neutral: A weapon perhaps?
+Mira.Neutral: Maybe...
+[hide]
+$> F2.go_to("AsteriaPosition+(-70, -30)")
+$> F2.look_to(Direction.UP)
+Daze.Neutral: What about this one?
+[hide]
+$> player.go_to("AsteriaPosition+(-82, -30)")
 Daze hands me something that looks like a newspaper.
 On the top is a picture of some sort of long mechanical cylinder.
-It also mentions Iseferia a lot in the text, but I can't understand it well enough. But I have a guess.
-Mira: All these documents seem to have been taken from somewhere in Cyrenia.
-Mira: "pik24"
-Mira: This is... some time before the Sinking.
-Daze: What is-[next=auto]
-Placeholder description: Before he could finish his sentence, something suddenly grabs all of them in the air. A scarf.
-Placeholder description: Someone then walks into the room.
+It also mentions Iseferia a lot in the text.
+I can't understand it well enough... But I have a guess.
+$> player.look_to(Direction.UP)
+Mira.Smile: It's an old newspaper from Cyrenia.
+Mira.Neutral: [i]"12th of June, pik24"
+Daze: That's some time before the sink-[next=auto]
+$> Transition.fade_in(Color.BLACK, 0.2)
+[i]*Swaf*[next=auto]
+[hide]
+$> play_video("AsteriaIntro1")
 $> next_box("Asteria")
 There you are. I've finally caught you!
-$> next_box("Asteria")
-You people, that have kept us caged all these years. Then going playing around like it's no big deal!
-Mira: What in the Depths are you talking about?!
-$> next_box("Asteria")
-Don't play dumb! I've seen what you've done!
-{{alcine}} just slips out of the scarf and gets them out.
-$> next_box("Asteria")
-Wha..?
-Mira: Good thinking {{alcine}}!
-The Frayse girl calls back the scarf
-$> next_box("Asteria")
-I won't let you go that easily!
 [hide]
-$> spawn("Asteria", Vector2(-286, 308), Direction.LEFT)
-$> wait(1)
+$> full_screen_picture("AsteriaIntro1")
+$> next_box("Asteria")
+$> wait(0.3)
+You, who have kept us caged all these years! 
+$> full_screen_picture("AsteriaIntro2")
+$> next_box("Asteria")
+Then going playing around like it's no big deal!
+[hide]
+$> full_screen_picture("AsteriaIntro3")
+$> wait(0.6)
+Mira: What in the Depths are you talking about?!
+[hide]
+$> full_screen_picture("AsteriaIntro4")
+$> next_box("Asteria")
+$> wait(0.4)
+Don't play dumb! I've seen what you've done!
+[hide]
+$> play_video("AsteriaIntro2")
+$> next_box("Asteria")
+Wha..?[next=0.3]
+[hide]
 $> Battle.start("AsteriaBoss")
+$> picture_clear()
+$> stop_video()
 $> wait_for_battle()
 if Battle.battle_result == 1:
 	$> Asteria.show()

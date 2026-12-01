@@ -285,6 +285,7 @@ func _ready() -> void:
 	$Canvas/VictoryText.modulate = Color.TRANSPARENT
 	$Canvas/SPGain.hide()
 	$Canvas/Callout.hide()
+	$Canvas/Callout.modulate = Color.TRANSPARENT
 	$Canvas/VictoryItems.hide()
 
 	modal_dialogue_count = 0
@@ -832,8 +833,6 @@ func entrance() -> void:
 	else:
 		screen_shake()
 
-	# Play the party entrances in parallel with the transition, exactly like the
-	# original opening. They blend into the first turn instead of holding it up.
 	if not has_entrance_sequence() and not sequence.skip_entrance:
 		for i in Party.current:
 			if not i: continue
@@ -846,15 +845,13 @@ func entrance() -> void:
 	Hud.save_box_positions()
 	await Event.wait(0.7, false)
 
-	# Always start the first turn here. An entrance sequence may end with an
-	# END_TURN step; end_turn() defers it while entrance_in_progress is set so
-	# the sequence can finish instead of cutting its animations off.
+	# Always start the first turn here
 	entrance_in_progress = false
 
 	if not headless_driver: next_turn.emit()
 
 
-## True when the battle brings its own inspector-authored opening sequence.
+## True when the battle brings its own opening sequence.
 func has_entrance_sequence() -> bool:
 	return sequence.entrance_sequence != null and not sequence.entrance_sequence.steps.is_empty()
 

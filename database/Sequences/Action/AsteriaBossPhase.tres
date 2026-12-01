@@ -43,6 +43,7 @@ amount = 6.0
 actor = SubResource("Resource_sb6og")
 
 [sub_resource type="Resource" id="Resource_oybmv"]
+resource_name = "flag Event/AsteriaBoss < 4"
 script = ExtResource("cond_1")
 expression = &"Event/AsteriaBoss < 4"
 
@@ -98,14 +99,17 @@ script = ExtResource("7_n8a33")
 actor = SubResource("Resource_5r8m0")
 
 [sub_resource type="Resource" id="Resource_o1b81"]
+resource_name = "has actor Bird"
 script = ExtResource("cond_14")
 codename = &"Bird"
 
 [sub_resource type="Resource" id="Resource_uc6gn"]
+resource_name = "flag Event/AsteriaBoss >= 4"
 script = ExtResource("cond_1")
 expression = &"Event/AsteriaBoss >= 4"
 
 [sub_resource type="Resource" id="Resource_shy56"]
+resource_name = "flag Event/AsteriaBoss >= 3"
 script = ExtResource("cond_1")
 expression = &"Event/AsteriaBoss >= 3"
 

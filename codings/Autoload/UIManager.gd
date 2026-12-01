@@ -100,7 +100,7 @@ func veinet_map(cur: String) -> void:
 
 func intro_effect(ref: Node) -> void:
 	var node: Node = (await Loader.load_res("uid://jrg5p2oev3io")).instantiate()
-	Global.room.add_child(node)
+	add_child(node)
 	node.ref = ref
 	node.animate()
 

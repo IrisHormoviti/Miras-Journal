@@ -94,7 +94,7 @@ animations = [{
 
 [node name="IntroEffect" type="CanvasLayer" unique_id=1799834629]
 process_mode = 3
-layer = 6
+layer = 10
 follow_viewport_enabled = true
 script = ExtResource("1_e0tlv")
 
@@ -103,8 +103,11 @@ process_mode = 3
 z_index = 3
 texture_filter = 1
 use_parent_material = true
+scale = Vector2(5, 5)
 sprite_frames = SubResource("SpriteFrames_e0tlv")
 animation = &"Hit"
 autoplay = "None"
+frame = 10
+frame_progress = 1.0
 
 [connection signal="frame_changed" from="Sprite" to="." method="_on_sprite_frame_changed"]
