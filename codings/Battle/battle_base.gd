@@ -411,9 +411,6 @@ func _ready() -> void:
 	for i in TurnOrder:
 		print(i.speed + i.speed_boost, " - ", i.first_name)
 
-	# Prepare the standalone battle before the entrance starts the turn loop, so
-	# the preview can run its action as a forced move instead of asking for
-	# input. The headless harness boots the same battle but drives it itself.
 	var standalone := not is_instance_valid(Global.room)
 
 	if standalone:
@@ -648,6 +645,7 @@ func create_actor_node(actor: Actor, node_name: String) -> AnimatedSprite2D:
 	if sprite.material is ShaderMaterial:
 		sprite.material.set_shader_parameter("outline_enabled", false)
 		sprite.material.set_shader_parameter("outline_color", Color.TRANSPARENT)
+		sprite.material.set_shader_parameter("spin_angle", 0.0)
 
 	# A duplicate made after Actor0 got its own sound set carries a stale "SFX"
 	# child. Remove it so the actor's sound set can take its place.
@@ -758,9 +756,7 @@ func position_sprites() -> void:
 		pixel_perfectize(i)
 
 
-## Adds a party member while a battle is already running, for story beats where
-## someone joins mid-fight. Creates their battle sprite and turn-order slot and
-## refreshes the battle UI.
+## Adds a party member while a battle is already running
 func recruit_party_member(codename: StringName) -> Actor:
 	var member := Party.get_member(codename)
 
@@ -911,9 +907,6 @@ func _on_next_turn() -> void:
 	print_rich("[color=cornflower-blue]Turn: ", Turn, " - Index: ", TurnInd, " - Name: ", CurrentChar.first_name)
 	initial = CurrentChar.node.position
 
-	# Knocked-out enemies stay in the turn order just like party members, so an
-	# ally can heal them and their KnockedOut.on_turn chance can get them up.
-	# Fodder that is meant to disappear is handled by queue_delete above.
 	if CurrentChar.is_enemy: enemy_ui._on_battle_ui_target_foc(CurrentChar)
 	else: enemy_ui.all_enemy_ui()
 	await handle_states()
@@ -925,7 +918,7 @@ func _on_next_turn() -> void:
 
 
 ## Ticks the current actor's states, runs their on-turn sequences, then clears
-## states that expired this turn. The actor can only act once this finishes.
+## states that expired this turn.
 func handle_states() -> void:
 	var chara := CurrentChar
 
@@ -979,9 +972,8 @@ func make_move() -> void:
 		confirm_next()
 
 
-## Runs an actor's authored turn. The sequence is responsible for its own
-## actions; the battle ends the turn afterwards unless the script ended the
-## battle itself (for example by showing a scripted victory).
+## Runs an authored turn. 
+## The battle ends the turn afterwards unless the script ended the battle itself.
 func run_turn_sequence(actor: Actor) -> void:
 	var enemy := actor as Enemy
 
@@ -1025,9 +1017,9 @@ func confirm_next(action_anim := true) -> void:
 	_on_battle_ui_ability_returned(CurrentChar.next_move, CurrentChar.next_target)
 
 
-## Plays the wind-up animation for an action before its ability runs. MAGIC
-## casts with the callout and a camera zoom, ITEM uses the item animation.
-## ACT and UNSET have no extra wind-up.
+## Plays the wind-up animation for an action before its ability runs. 
+## MAGIC shows the callout, ITEM uses the item animation.
+## ACT just gets right into it.
 func play_action_animation(actor: Actor, ability: Ability, action: int) -> void:
 	if actor == null or actor.node == null or ability == null:
 		return
@@ -1098,7 +1090,6 @@ func callout(ab: Ability = CurrentAbility) -> void:
 	if not ab.callout:
 		return
 
-	
 	callout_onscreen = true
 	var callout_label: Label = $Canvas/Callout
 	var callout_fail_label: Label = $Canvas/Callout/FailLabel
@@ -1330,7 +1321,7 @@ func analyzer_can_analyze(analyzer: Actor = null) -> bool:
 	if analyzer == null:
 		return false
 
-	return (
+	return(
 		analyzer.health > 0
 		and not analyzer.has_state("Knocked Out")
 		and analyzer.next_move == null
@@ -1465,7 +1456,7 @@ func begin_analysis(analyzer: Actor, _enemy: Enemy) -> void:
 	zoom(6)
 	focus_cam(analyzer)
 	await analyzer.add_state("Analyzing", 1, analyzer, true, true)
-	
+
 	await Passive.open("banter_battle", "mira_analyze")
 
 
@@ -1481,14 +1472,14 @@ func show_analysis_result(enemy: Enemy, newly_discovered: bool) -> void:
 
 	get_analyzer().node.pause()
 	get_analyzer().node.animation = "Study"
-	
+
 	if newly_discovered:
 		Event.register_beastiary(enemy.codename)
 
 		Passive.open("banter_battle", "mira_analyze_success" + impression)
 	else:
 		Passive.open(
-			"banter_battle", 
+			"banter_battle",
 			"mira_analyze_existing" if impression.is_empty() else "mira_analyze_success" + impression
 		)
 
@@ -1498,7 +1489,7 @@ func show_analysis_result(enemy: Enemy, newly_discovered: bool) -> void:
 		enemy_ui.hide()
 
 	await UI.beastiary_entry(enemy)
-	
+
 	anim("", get_analyzer())
 	if restore_enemy_ui and is_instance_valid(enemy_ui):
 		enemy_ui.show()
@@ -1564,15 +1555,14 @@ func release_turn() -> void:
 	if lock_count == 0: lock_turn = false
 
 
-## Hold the turn as soon as the next actor's turn begins. Scripted dialogue
-## uses this to keep talking over a turn without racing the action's end_turn().
+## Hold the turn as soon as the next actor's turn begins. 
+## Scripted dialogue can use this to keep talking over a turn
+## without racing the action's end_turn().
 func hold_next_turn() -> void:
 	pending_turn_holds += 1
 
 
 func end_turn() -> void:
-	# An entrance sequence often ends with an END_TURN step. Defer it until the
-	# opening transition is finished; entrance() starts the first turn itself.
 	if entrance_in_progress:
 		return
 
@@ -1627,19 +1617,13 @@ func end_turn() -> void:
 	next_turn.emit()
 
 
-## Starts the first turn when a scripted opening held it before any actor got
-## control. Without this, a dialogue that uses [method hold_turn] and then
-## [method release_turn] would unlock the turn but never ask for the next one.
 func start_turns() -> void:
 	if TurnInd != -1 or Turn > 0:
 		return
 
 	next_turn.emit()
 
-## Battle events that do not hold the turn are run here, one after another, so
-## their dialogues cannot open on top of each other. The queue is deliberately
-## not awaited by end_turn: a flavor passive keeps playing while the turn moves
-## on, it just cannot be replaced by the next event mid-sentence.
+## Battle events that do not hold the turn are run here in sequence
 var event_queue: Array[BattleEvent] = []
 var event_queue_running := false
 
@@ -1666,8 +1650,7 @@ func _run_event_queue() -> void:
 	event_queue_running = false
 
 
-## Waits for queued non-holding events to finish. Holding events call this first
-## so they never play over a passive that is already on screen.
+## Waits for queued non-holding events to finish.
 func wait_for_event_queue() -> void:
 	while event_queue_running or not event_queue.is_empty():
 		await Event.wait()
@@ -1714,8 +1697,7 @@ func damage(
 	# Initial number of damage
 	var dmg: int = target.calc_dmg(x * el_mod, is_magic, offender)
 
-	# State specific modifications. Removing a state (e.g. Frozen) mutates the
-	# live array, so walk a snapshot or the next state gets skipped.
+	# State specific modifications.
 	for state: State in target.states.duplicate():
 		# Mutiply with each state's modifiers
 		if is_magic:
@@ -1727,6 +1709,10 @@ func damage(
 			"Frozen":
 				target.remove_state("Frozen")
 				battle_msg("ice_breaks", target.first_name)
+
+			"Launched":
+				if dmg > 0:
+					target.remove_state("Launched")
 
 			"Guarding":
 				# With Guarding, you nothing is weak
@@ -1755,7 +1741,7 @@ func damage(
 	):
 		print("Damage on ", target.first_name, " was clutched")
 
-		# cant_die actors let Actor.damage roll the 1-5 hp clutch value; actors
+		# cant_die actors let Actor.damage roll the 1-5 hp clutch value. actors
 		# with only clutch_dmg stop at exactly 1 hp.
 		limiter = not target.cant_die
 		queue_sequence_for_actor(target, death_sequence_for(target), "DeathSequence")
@@ -1766,8 +1752,6 @@ func damage(
 
 	# Effects!
 	if not is_magic:
-		# Preparations uses turns == -2 as a one-attack charge, so remove one
-		# charge per weapon attack instead of assuming AtkUp is a single state.
 		for state: State in CurrentChar.states:
 			if state.filename == "AtkUp" and state.turns == -2:
 				state.queue_remove = true
@@ -1871,8 +1855,8 @@ func damage_feedback(target: Actor, dmg: int, color: Color, relation: Wheel.Rela
 		Controller.rumble(remap(dmg, 0, target.max_hp, 0, 0.3), remap(dmg, 0, 100, 0, 0.5), remap(dmg, 0, 100, 0, 0.5))
 
 
-## Checks a freshly hit actor for traps whose condition matches the incoming hit
-## and queues them to spring. Returns true if anything was queued.
+## Checks a hit actor for traps that match the incoming hit and queue them to spring. 
+## Returns true if anything was queued.
 func queue_traps(target: Actor, is_magic: bool, relation: Wheel.Relation, dmg: int) -> bool:
 	if in_trap: return false
 
@@ -2021,10 +2005,7 @@ func queue_action(actor: Actor, ability: Ability, target: Actor, action := Actor
 	actor.next_target = target
 
 
-## Runs an ability through the same runner as a normal turn action.
-## [param pay_cost] and [param log_action] let scripted turns behave like a
-## regular AI action without changing the free story moves that call this with
-## their defaults.
+## Runs an ability as soon as possible, useful for scripting stuff
 func use_ability_now(
 	actor: Actor,
 	ability: Ability,
@@ -2076,11 +2057,7 @@ func use_ability_now(
 	pop_acting_context()
 
 
-## Asks the AI for a move, then runs it as part of a scripted turn. The normal
-## AI path confirms through [signal ai_chosen]; [member Ai.manual] suppresses
-## that so the authored turn stays in control of the order. [param target_hint]
-## can force a single-enemy ability onto a specific actor without taking the
-## ability choice away from the AI.
+## Asks the AI for a move, then runs it as part of a scripted turn.
 func ai_move(actor: Actor, consume_turn := false, target_hint: Actor = null) -> void:
 	if actor == null or not is_instance_valid(actor):
 		return
@@ -2116,9 +2093,6 @@ func ai_move(actor: Actor, consume_turn := false, target_hint: Actor = null) -> 
 
 	await use_ability_now(actor, ability, target, consume_turn, action, true, true)
 
-	# Damage is applied before the knockout/ death sequence finishes. When the
-	# move dropped someone, that sequence holds the turn; wait for it so a
-	# scripted turn does not start its next action (or a cutscene) on top of it.
 	await wait_for_turn_release()
 
 	if not consume_turn and is_instance_valid(actor.node):
@@ -2215,9 +2189,7 @@ func run_action_sequence(sequence_name: StringName) -> void:
 	await run_battle_sequence(seq, CurrentChar, CurrentTarget)
 
 
-## Runs an inspector authored sequence outside of an ability, using the party
-## leader as the caster so steps still have a subject to work from. Entrance and
-## victory sequences manage their own turn, so they pass hold as false.
+## Runs an sequence outside of an ability
 func run_battle_sequence(
 	seq: ActionSequence,
 	caster: Actor = null,
@@ -2309,9 +2281,8 @@ func play_effect(animation: String, target: Variant, offset := Vector2.ZERO, fli
 	if not dont_free and is_instance_valid(effect): effect.queue_free()
 
 
-## Creates and starts an effect, returning its sprite so callers can keep a
-## direct reference. Looking effects up by node name breaks when two effects
-## with the same animation overlap, since Godot renames the second node.
+## Creates and starts an effect, 
+## returning its sprite so callers can keep a direct reference.
 func spawn_effect(
 	animation: String, target: Variant, offset := Vector2.ZERO, flip_on_player_use := false
 ) -> AnimatedSprite2D:
@@ -2337,7 +2308,7 @@ func spawn_effect(
 	return ef
 
 
-## Frees an effect once its animation finishes, without blocking the caller.
+## Frees an effect once its animation finishes
 func free_effect_when_done(effect: AnimatedSprite2D, animation := "") -> void:
 	if effect == null:
 		return
@@ -2454,8 +2425,7 @@ func stop_sound(sound_name: String, actor: Actor) -> void:
 		actor.node.get_node("SFX").get_node(sound_name).stop()
 
 
-## Plays the actor's <codename>_death banter if the cue exists. Death dialogue
-## is data-driven by codename so actors don't need a per-resource field.
+## Plays the actor's <codename>_death banter if the cue exists
 func play_death_banter(target: Actor) -> void:
 	if target == null or target.codename.is_empty():
 		return
@@ -2469,9 +2439,7 @@ func play_death_banter(target: Actor) -> void:
 	await Passive.open("banter_battle", cue)
 
 
-## Finds an actor's death action sequence. An explicit actor override wins;
-## otherwise database/Sequences/Action/<codename>_death.tres is used if it
-## exists, so most actors never need a death_sequence property.
+## Finds an actor's death action sequence
 func death_sequence_for(target: Actor) -> ActionSequence:
 	if target == null:
 		return null
@@ -2703,6 +2671,9 @@ func anim(animation: String = "", chara: Actor = CurrentChar) -> void:
 	chara.node.play(animation)
 
 	pixel_perfectize(chara)
+	if launch_data.has(chara):
+		update_actor_uv_rect(chara)
+
 	print_rich("[color=cornflower-blue]Animation: ", animation)
 
 	while chara.node and chara.node.is_playing() and chara.node.animation == animation:
@@ -2920,8 +2891,8 @@ func end_battle() -> void:
 	Global.battle_end.emit()
 
 
-## Tears the battle down when it was run without an active room, such as the
-## inspector preview. It skips the overworld handoff and frees the battle.
+## Tears the battle down when it was run without an active room
+## Used in battle previews
 func finish_without_room() -> void:
 	print_rich("[color=cornflower-blue]Battle ended without a room")
 	in_battle = false
@@ -2934,9 +2905,7 @@ func finish_without_room() -> void:
 	Global.battle_end.emit()
 
 
-## True while a dialogue opened by the battle (event, banter or sequence) is
-## still on screen. The cutscene textbox that may have started the battle is
-## ignored so it cannot keep the battle UI hidden or swallow its input.
+## True while a dialogue opened by the battle is on screen.
 static func battle_dialogue_open() -> bool:
 	if Passive.is_open:
 		var passive := Passive.current
@@ -2963,11 +2932,6 @@ static func pop_modal_dialogue() -> void:
 	modal_dialogue_count = maxi(0, modal_dialogue_count - 1)
 
 
-## True while dialogue should take the battle menu away from the player. Only
-## turn-holding battle dialogue counts, plus a cutscene textbox while it is
-## actually showing a line and waiting for the player. A parked textbox (such as
-## the one behind AlcineFollow) or a non-holding flavor passive must not hide
-## the menu.
 static func dialogue_blocks_battle() -> bool:
 	if modal_dialogue_count > 0:
 		return true
@@ -3004,10 +2968,6 @@ static func post_battle() -> void:
 			Global.player.activate_flame()
 
 	if sequence.return_control:
-		# The victory banter (and any battle dialogue) can still be on screen
-		# after the battle scene is freed. Do not hand the overworld back
-		# while a battle dialogue is up. A cutscene textbox that started the
-		# battle is not battle dialogue and must not block this.
 		while battle_dialogue_open():
 			await Event.wait()
 
@@ -3372,9 +3332,6 @@ func on_state_add(state: State, chara: Actor, effect := true, ctx: ActionSequenc
 		if not state.is_stat_change and effect: pop_num(chara, state.name, state.color)
 
 
-## Runs one of a State's hook sequences with the state owner as the target.
-## [param caster] defaults to the owner; on-add sequences pass the inflicter so
-## `Caster` still means the actor that applied the state.
 func run_state_sequence(
 	action_sequence: ActionSequence,
 	state: State,
@@ -3388,10 +3345,10 @@ func run_state_sequence(
 	if chara == null or not is_instance_valid(chara) or action_runner == null:
 		return
 
-	await action_runner.run_sequence(action_sequence, _state_context(state, chara, caster, base))
+	await action_runner.run_sequence(action_sequence, state_context(state, chara, caster, base))
 
 
-func _state_context(
+func state_context(
 	state: State,
 	chara: Actor,
 	caster: Actor,
@@ -3432,8 +3389,6 @@ func remove_state_effect(state: State, chara: Actor, ctx: ActionSequenceContext 
 		Global.check.emit()
 		return
 
-	# Inline states (defined directly inside an Ability, e.g. traps) have no .tres
-	# file in database/States, so their visual uses the live state's display name.
 	var visual := chara.node.get_node_or_null(state.name)
 
 	if visual == null and state.filename != state.name:
@@ -3520,8 +3475,6 @@ func clear_states(target: Actor) -> void:
 
 
 func aura_overwrite(tar: Actor, color: Color, turns: int = 1) -> void:
-	# Keep the original aura when an overwrite is refreshed; otherwise the next
-	# hue shift would remember the previous shifted color as the default.
 	if not tar.has_state("AuraOverwrite"):
 		tar.aura_default = tar.main_color
 
@@ -3568,3 +3521,119 @@ func follow_up_text() -> void:
 		t.tween_property($Canvas/FollowUp/Text, "position:x", 450, 0.5)
 		t.set_ease(Tween.EASE_IN)
 		t.tween_property($Canvas/FollowUp/Text, "position:x", 1400, 0.5)
+
+var launch_data: Dictionary = {}
+
+
+func update_actor_uv_rect(chara: Actor) -> void:
+	var mat := chara.node.material as ShaderMaterial
+
+	if mat == null:
+		return
+
+	var tex: Texture2D = null
+
+	if chara.node.sprite_frames != null and chara.node.sprite_frames.has_animation(chara.node.animation):
+		tex = chara.node.sprite_frames.get_frame_texture(chara.node.animation, chara.node.frame)
+
+	if tex is AtlasTexture and tex.atlas != null:
+		var atlas_size := Vector2(tex.atlas.get_size())
+
+		if atlas_size.x > 0.0 and atlas_size.y > 0.0:
+			mat.set_shader_parameter(
+				"uv_rect",
+				Vector4(
+					tex.region.position.x / atlas_size.x,
+					tex.region.position.y / atlas_size.y,
+					tex.region.size.x / atlas_size.x,
+					tex.region.size.y / atlas_size.y
+				)
+			)
+	else:
+		mat.set_shader_parameter("uv_rect", Vector4(0.0, 0.0, 1.0, 1.0))
+
+	mat.set_shader_parameter("spin_flip_x", -1.0 if chara.node.flip_h else 1.0)
+
+
+func launch_actor(chara: Actor, height: float = 40.0, lift_time: float = 0.25, spin_period: float = 0.4) -> void:
+	if chara == null or not is_instance_valid(chara) or chara.node == null:
+		return
+
+	if launch_data.has(chara):
+		return
+
+	var ground_y := chara.node.position.y
+	var shadow := chara.node.get_node_or_null("Shadow") as Node2D
+	var shadow_y := shadow.position.y if shadow != null else 0.0
+	var shadow_scale := shadow.scale if shadow != null else Vector2.ONE
+
+	if chara.node.sprite_frames != null and chara.node.sprite_frames.has_animation("Hit"):
+		chara.node.animation = &"Hit"
+		chara.node.frame = 0
+		chara.node.pause()
+
+	update_actor_uv_rect(chara)
+
+	var mat := chara.node.material as ShaderMaterial
+	var spin_tween: Tween = null
+
+	if mat != null:
+		mat.set_shader_parameter("spin_angle", 0.0)
+		spin_tween = create_tween().set_loops()
+		spin_tween.tween_method(
+			func(angle: float) -> void:
+				if is_instance_valid(mat):
+					mat.set_shader_parameter("spin_angle", angle),
+
+			0.0,
+			TAU,
+			spin_period
+		)
+
+	launch_data[chara] = {
+		"tween": spin_tween,
+		"ground_y": ground_y,
+		"shadow_y": shadow_y,
+		"shadow_scale": shadow_scale,
+	}
+
+	var lift_tween := create_tween().set_parallel(true).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	lift_tween.tween_property(chara.node, "position:y", ground_y - height, lift_time)
+	if shadow != null:
+		lift_tween.tween_property(shadow, "position:y", shadow_y + height, lift_time)
+		lift_tween.tween_property(shadow, "scale", shadow_scale * 0.7, lift_time)
+
+	await lift_tween.finished
+
+
+func land_actor(chara: Actor, fall_time: float = 0.2) -> void:
+	if chara == null or not is_instance_valid(chara) or chara.node == null:
+		return
+
+	if not launch_data.has(chara):
+		return
+
+	var data: Dictionary = launch_data[chara]
+	launch_data.erase(chara)
+
+	var spin_tween: Tween = data.get("tween")
+
+	if is_instance_valid(spin_tween):
+		spin_tween.kill()
+
+	var mat := chara.node.material as ShaderMaterial
+
+	if mat != null:
+		mat.set_shader_parameter("spin_angle", 0.0)
+
+	var ground_y: float = data["ground_y"]
+	var shadow := chara.node.get_node_or_null("Shadow") as Node2D
+
+	var fall_tween := create_tween().set_parallel(true).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	fall_tween.tween_property(chara.node, "position:y", ground_y, fall_time)
+	if shadow != null:
+		fall_tween.tween_property(shadow, "position:y", data["shadow_y"], fall_time)
+		fall_tween.tween_property(shadow, "scale", data["shadow_scale"], fall_time)
+
+	await fall_tween.finished
+	anim("", chara)

@@ -5,8 +5,6 @@ class_name ActorSpriteStep
 enum Mode {
 	ANIMATION,
 	VISIBLE,
-	# Value 2 used to be POSITION. Instant actor movement now lives on
-	# MoveStep.Mode.TELEPORT, so keep the remaining serialized values stable.
 	FRAME = 3,
 	FLIP,
 	COLOR,
@@ -19,6 +17,8 @@ enum Mode {
 	PLAY_BACKWARDS,
 	AWAIT_ANIMATION,
 	NODE_Z_INDEX,
+	LAUNCH,
+	LAND,
 }
 
 ## Standard battle animation names, offered as a dropdown in the inspector.
@@ -156,6 +156,18 @@ func run(ctx: ActionSequenceContext) -> void:
 		Mode.AWAIT_ANIMATION:
 			await ctx.battle.await_anim(subject.node, str(animation))
 
+		Mode.LAUNCH:
+			if wait:
+				await ctx.battle.launch_actor(subject)
+			else:
+				ctx.battle.launch_actor(subject)
+
+		Mode.LAND:
+			if wait:
+				await ctx.battle.land_actor(subject)
+			else:
+				ctx.battle.land_actor(subject)
+
 
 func _actor(ctx: ActionSequenceContext) -> Actor:
 	if actor != null:
@@ -210,6 +222,12 @@ func _to_string() -> String:
 		Mode.NODE_Z_INDEX:
 			return "Set '%s' on %s to z index %d" % [node_path, who, z_index]
 
+		Mode.LAUNCH:
+			return "Launch %s" % who
+
+		Mode.LAND:
+			return "Land %s" % who
+
 	return ""
 
 
@@ -263,6 +281,9 @@ func _validate_property(property: Dictionary) -> void:
 
 		Mode.NODE_Z_INDEX:
 			fields.append_array(["node_path", "z_index"])
+
+		Mode.LAUNCH, Mode.LAND:
+			fields.append("wait")
 
 	StepEditor.only(property, fields)
 

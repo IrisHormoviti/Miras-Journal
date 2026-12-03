@@ -20,8 +20,6 @@ func run_ability(ability: Ability, caster: Actor, target: Actor, finish_turn := 
 	var ctx := _make_context(ability, caster, target)
 
 	if ability.is_aoe():
-		# The sequence starts on the caster; a ForEachActorStep picks the actual
-		# targets and rolls each one separately.
 		ctx.target = caster
 
 		if _has_damage(ability.action_sequence):

@@ -218,9 +218,6 @@ func _test_state_wait() -> void:
 		_fail("Battle harness has no target for the state wait test")
 		return
 
-	# A waiting state step should block on the state's presentation; a
-	# non-waiting one should add the state and run straight through. Measure
-	# the add_state call directly so the check does not touch turn state.
 	var waiting := await _measure_add_state(target, ZAPPED, true)
 	var not_waiting := await _measure_add_state(target, ZAPPED, false)
 	print("BATTLE_TEST_STATE_WAIT waiting=", waiting, " not_waiting=", not_waiting)
@@ -1723,10 +1720,6 @@ func _test_battle_event_conditions() -> void:
 
 	Event.remove_flag(flag)
 
-	# The Stone Guardian's only remaining event is the one-shot below-200
-	# dialogue; its old low-aura/adaptation/finisher events were replaced by a
-	# single authored turn sequence. The dialogue must not fire after the boss
-	# is already defeated.
 	var guardian := load("res://database/BattleSeq/StoneGuardianBoss.tres") as BattleSequence
 	var low_health_event := guardian.Events[0]
 	var low_health := low_health_event.condition as AllCondition

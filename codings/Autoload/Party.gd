@@ -113,8 +113,6 @@ func add(member: String) -> void:
 	if actor == null: return
 	if actor in current: return
 
-	# `current` is a fixed 4-slot array; fill the first empty slot instead of
-	# appending, which would overwrite the Leader slot when the array is short.
 	for i in 4:
 		if i >= current.size():
 			current.append(actor)

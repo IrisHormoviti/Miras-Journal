@@ -223,7 +223,6 @@ func add_state(x: Variant, turns := -1, inflicter: Actor = Global.bt.CurrentChar
 		# would share one State object, including its turn counter and the
 		# queue_remove flag that removes the state at the end of a turn.
 		var source := x as State
-		# Capture the path before duplicating; duplicate() clears resource_path.
 		var source_path := source.resource_path
 		state = source.duplicate() as State
 		state.queue_remove = false

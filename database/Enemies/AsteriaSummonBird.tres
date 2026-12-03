@@ -4,8 +4,8 @@
 [ext_resource type="Texture2D" uid="uid://2mlrn7q550rg" path="res://art/Icons/Enemies/Spirit.png" id="2_af8c6"]
 [ext_resource type="Resource" uid="uid://cci8aukur3fo7" path="res://database/Abilities/Drill.tres" id="2_hs4by"]
 [ext_resource type="Script" uid="uid://dbn8pkcgs63l0" path="res://codings/Classes/enemy_class.gd" id="3_af8c6"]
+[ext_resource type="Resource" uid="uid://b5m6qtqtutct7" path="res://database/Abilities/Typhoon.tres" id="3_hs4by"]
 [ext_resource type="Resource" uid="uid://17bbb0h04khb" path="res://database/Abilities/Attacks/CloseupAttack.tres" id="5_nlnc3"]
-[ext_resource type="Resource" uid="uid://cmt1sh6p1ibl1" path="res://database/Items/KeyItems/DefaultWeapon.tres" id="6_hs4by"]
 
 [resource]
 script = ExtResource("3_af8c6")
@@ -13,7 +13,7 @@ custom_position = Vector2i(35, -30)
 has_beastiary = true
 description = "This bird like spirit was summoned by Asteria.
 
-Its magic, Wind based attacks are incredibly brutal!
+Its magic Wind based attacks are incredibly brutal!
 
 Take it down as fast as possible with Technical or Corruption magic! 
 ...is what I would say if i had any."
@@ -22,11 +22,10 @@ main_color = Color(0.3618105, 0.5630479, 0, 1)
 party_icon = ExtResource("2_af8c6")
 actor_class = "Mage"
 codename = &"Bird"
-max_hp = 50
+max_hp = 60
 attack = 0.8
 magic = 2.0
-defence = 0.7
-abilities = Array[ExtResource("1_oqlrg")]([ExtResource("2_hs4by")])
+abilities = Array[ExtResource("1_oqlrg")]([ExtResource("2_hs4by"), ExtResource("3_hs4by")])
 standard_attack = ExtResource("5_nlnc3")
 bt = "AsteriaSummons/BirdBT"
 metadata/_custom_type_script = "uid://msf7qb28ublo"

@@ -5,7 +5,6 @@
 [ext_resource type="Resource" uid="uid://jbe4kiixyygg" path="res://database/Abilities/SoothingSpray.tres" id="2_gam0d"]
 [ext_resource type="Script" uid="uid://dbn8pkcgs63l0" path="res://codings/Classes/enemy_class.gd" id="3_f6gkn"]
 [ext_resource type="Resource" uid="uid://17bbb0h04khb" path="res://database/Abilities/Attacks/CloseupAttack.tres" id="5_p2j87"]
-[ext_resource type="Resource" uid="uid://cmt1sh6p1ibl1" path="res://database/Items/KeyItems/DefaultWeapon.tres" id="6_gam0d"]
 
 [resource]
 script = ExtResource("3_f6gkn")
@@ -21,7 +20,7 @@ first_name = "Lion Summon"
 main_color = Color(0.2924576, 0.00070675195, 0.7316276, 1)
 party_icon = ExtResource("2_f6gkn")
 codename = &"Lion"
-max_hp = 30
+max_hp = 50
 attack = 1.6
 magic = 0.8
 defence = 1.2
